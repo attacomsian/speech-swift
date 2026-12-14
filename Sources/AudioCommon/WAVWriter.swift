@@ -25,7 +25,10 @@ public enum WAVWriter {
         settings[AVAudioFileTypeKey] = kAudioFileWAVEType
         let file = try AVAudioFile(forWriting: url, settings: settings,
                                    commonFormat: .pcmFormatFloat32, interleaved: false)
-        defer { file.close() }
+        // close() is macOS 15; before it the file closes when released.
+        defer {
+            if #available(macOS 15.0, iOS 18.0, *) { file.close() }
+        }
         try file.write(from: buffer)
     }
 
